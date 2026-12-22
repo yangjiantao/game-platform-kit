@@ -1,0 +1,323 @@
+{
+  "boot": {
+    "title": "宿主与能力探测",
+    "when": "启动、热启动或宿主切换",
+    "requires": [],
+    "capabilities": [
+      "launch"
+    ],
+    "source": "core/platform.js",
+    "action": "只在入口注入宿主。记录场景类型，过滤 query。初始化时不主动请求授权。"
+  },
+  "screen": {
+    "title": "安全区、胶囊和清晰度",
+    "when": "全屏画布、窗口变化",
+    "requires": [],
+    "capabilities": [
+      "windowInfo"
+    ],
+    "source": "core/geometry.js",
+    "action": "缓冲区乘 DPR，逻辑区域避让安全区与胶囊，旋转时重算。"
+  },
+  "input": {
+    "title": "单一触摸链路",
+    "when": "引擎或自绘交互",
+    "requires": [
+      "screen",
+      "life"
+    ],
+    "capabilities": [
+      "onTouch"
+    ],
+    "source": "platforms/wechat/index.js",
+    "action": "先查引擎是否合成鼠标。只保留一个触摸来源，取消和隐藏时清空手势。"
+  },
+  "life": {
+    "title": "前后台切换",
+    "when": "计时、音乐、写盘或弹窗",
+    "requires": [],
+    "capabilities": [
+      "onVisibility"
+    ],
+    "source": "platforms/wechat/index.js",
+    "action": "注册一次。隐藏时暂停计时、失效页面令牌、刷本地进度。销毁监听。"
+  },
+  "save": {
+    "title": "本地存档与恢复",
+    "when": "需要跨会话进度",
+    "requires": [
+      "life"
+    ],
+    "capabilities": [
+      "read",
+      "write"
+    ],
+    "source": "features/save.js",
+    "action": "按账号与用途分键。校验 schema、revision、payload。恢复前只读。"
+  },
+  "account": {
+    "title": "登录与会话",
+    "when": "绑定账号或在线服务",
+    "requires": [
+      "network"
+    ],
+    "capabilities": [
+      "login"
+    ],
+    "source": "platforms/wechat/index.js",
+    "action": "短码交应用服务端换会话。切号后使旧请求失效，单独检查会话有效性。"
+  },
+  "network": {
+    "title": "网络状态",
+    "when": "在线依赖",
+    "requires": [
+      "life"
+    ],
+    "capabilities": [
+      "network",
+      "onNetwork"
+    ],
+    "source": "platforms/wechat/index.js",
+    "action": "首次读取并监听，恢复时先确认在途操作结果，再限次退避。"
+  },
+  "cloud": {
+    "title": "云存档并发与对账",
+    "when": "换机、备份或恢复",
+    "requires": [
+      "account",
+      "save"
+    ],
+    "capabilities": [
+      "wechatCloud"
+    ],
+    "source": "features/cloud.js",
+    "action": "注入读写端口和账号代次。服务端按身份、版本及操作号原子去重。"
+  },
+  "reward": {
+    "title": "奖励与每日领取",
+    "when": "道具、签到或运营发奖",
+    "requires": [
+      "save"
+    ],
+    "capabilities": [
+      "read",
+      "write"
+    ],
+    "source": "features/rewards.js",
+    "action": "以可信业务日和全局唯一请求号建账，先恢复未决项，再开放入口。"
+  },
+  "ads": {
+    "title": "激励视频",
+    "when": "选择激励广告变现",
+    "requires": [
+      "reward",
+      "life"
+    ],
+    "capabilities": [
+      "showRewardedVideo"
+    ],
+    "source": "platforms/wechat/media.js",
+    "action": "校验广告位、前台与账本容量。明确完成才持久化，接管未决回执。"
+  },
+  "music": {
+    "title": "原生音乐与音频中断",
+    "when": "循环音乐、引擎音效",
+    "requires": [
+      "life"
+    ],
+    "capabilities": [
+      "music"
+    ],
+    "source": "platforms/wechat/media.js",
+    "action": "区分播放意愿与前台状态。校验时钟推进，按需分流音效。"
+  },
+  "device": {
+    "title": "震动、常亮和剪贴板",
+    "when": "触感反馈、长对局或复制诊断",
+    "requires": [
+      "life"
+    ],
+    "capabilities": [
+      "vibrate",
+      "keepAwake",
+      "copy"
+    ],
+    "source": "platforms/wechat/index.js",
+    "action": "跟随偏好开关。结束释放常亮，复制前展示脱敏内容。"
+  },
+  "share": {
+    "title": "好友分享与结算卡片",
+    "when": "用户主动分享",
+    "requires": [],
+    "capabilities": [
+      "share"
+    ],
+    "source": "platforms/wechat/social.js",
+    "action": "按首页、胜负、每日或邀请场景选审核配对资源。不传任意 query。"
+  },
+  "menu": {
+    "title": "微信菜单与朋友圈",
+    "when": "开放菜单分享",
+    "requires": [
+      "share"
+    ],
+    "capabilities": [
+      "wechatMenu"
+    ],
+    "source": "platforms/wechat/social.js",
+    "action": "按最新页面读卡片，朋友圈失败退回好友菜单。"
+  },
+  "added": {
+    "title": "添加到我的小程序",
+    "when": "收藏引导",
+    "requires": [
+      "life"
+    ],
+    "capabilities": [
+      "wechatAdded"
+    ],
+    "source": "platforms/wechat/index.js",
+    "action": "只在明确返回状态时更新，未知保留，重进复查。"
+  },
+  "support": {
+    "title": "客服与反馈",
+    "when": "客服、问题反馈",
+    "requires": [
+      "screen",
+      "life"
+    ],
+    "capabilities": [
+      "customerService",
+      "wechatButton"
+    ],
+    "source": "platforms/wechat/social.js",
+    "action": "明确点击后请求，区分取消与失败，失败提供静态帮助。"
+  },
+  "club": {
+    "title": "游戏圈与帖子",
+    "when": "圈入口或每日交流",
+    "requires": [
+      "screen",
+      "life"
+    ],
+    "capabilities": [
+      "wechatButton",
+      "wechatPage"
+    ],
+    "source": "platforms/wechat/social.js",
+    "action": "按环境配置帖子链接。离页撤销按钮与未展示意图。"
+  },
+  "invite": {
+    "title": "推荐游戏与频控",
+    "when": "手动入口或自动邀请",
+    "requires": [
+      "save",
+      "input"
+    ],
+    "capabilities": [
+      "wechatPage"
+    ],
+    "source": "features/progression.js",
+    "action": "独立持久化频控。实际展示计次。只在明确确认后退休，手势和原生交互可取消。"
+  },
+  "privacy": {
+    "title": "隐私与用户资料",
+    "when": "授权、个人资料展示",
+    "requires": [
+      "life"
+    ],
+    "capabilities": [
+      "wechatPrivacy",
+      "wechatButton"
+    ],
+    "source": "platforms/wechat/social.js",
+    "action": "按用途确认授权，区分隐私同意与资料授权。预览后再应用，可撤回。"
+  },
+  "friends": {
+    "title": "好友排行与开放数据域",
+    "when": "好友榜",
+    "requires": [
+      "privacy"
+    ],
+    "capabilities": [
+      "wechatFriendScore",
+      "wechatFriendView"
+    ],
+    "source": "templates/wechat/open-data/index.js",
+    "action": "按环境隔离键，主域写分，开放域读榜绘制。撤权、离页清共享画布。"
+  },
+  "levels": {
+    "title": "关卡成绩和段位基础",
+    "when": "最佳成绩合并或成长展示",
+    "requires": [],
+    "capabilities": [],
+    "source": "features/progression.js",
+    "action": "同赛季按关卡 ID 合并最佳值，总分导出，展示阈值由业务定义。"
+  },
+  "ranking": {
+    "title": "公共榜与账号资料",
+    "when": "全服榜单",
+    "requires": [
+      "cloud",
+      "levels",
+      "privacy"
+    ],
+    "capabilities": [],
+    "source": "docs/guide.md",
+    "action": "独立服务端校验积分，分页并处理同分，账号变更取消旧缓存。"
+  },
+  "analytics": {
+    "title": "业务事件与许可",
+    "when": "运营统计",
+    "requires": [
+      "privacy"
+    ],
+    "capabilities": [
+      "report"
+    ],
+    "source": "platforms/wechat/index.js",
+    "action": "事件与字段白名单，逐次查同意状态。离线队列按身份隔离。"
+  },
+  "package": {
+    "title": "分包与资源加载",
+    "when": "首包预算或按需加载",
+    "requires": [
+      "network"
+    ],
+    "capabilities": [
+      "loadPackage"
+    ],
+    "source": "platforms/wechat/index.js",
+    "action": "固定主包、引擎与资源分包依赖。失败允许重试，应用做阶段去重。"
+  },
+  "startup": {
+    "title": "首帧、轻量关卡与诊断",
+    "when": "启动耗时或后台恢复",
+    "requires": [
+      "save",
+      "package"
+    ],
+    "capabilities": [],
+    "source": "features/startup.js",
+    "action": "度量首帧、可操作、首次持久化。延迟云恢复前复核本地 revision 和奖励。"
+  },
+  "engine": {
+    "title": "引擎桥接与构建隔离",
+    "when": "Godot、WASM 或其他引擎导出",
+    "requires": [
+      "input",
+      "save"
+    ],
+    "capabilities": [],
+    "source": "templates/engine/bridge.js",
+    "action": "隔离导出目录，锁定模板和编辑器，桥接自检通过再写盘。"
+  },
+  "release": {
+    "title": "提审与正式包隔离",
+    "when": "交付候选或发布",
+    "requires": [],
+    "capabilities": [],
+    "source": "docs/guide.md",
+    "action": "比对源码、配置、包体和哈希。剔除测试入口及回传，核对隐私说明与审核路径。"
+  }
+}

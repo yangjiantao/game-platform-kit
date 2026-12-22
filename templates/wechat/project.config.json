@@ -1,0 +1,7 @@
+{
+  "appid": "touristappid",
+  "projectname": "game-platform-kit-sample",
+  "compileType": "game",
+  "miniprogramRoot": "game/",
+  "setting": { "es6": true, "urlCheck": true, "minified": false }
+}
