@@ -17,6 +17,7 @@ function build(out, appid = 'touristappid') {
   for (const dir of ['core', 'features', 'platforms/wechat']) {
     fs.cpSync(path.join(source, dir), path.join(game, 'kit', dir), { recursive: true })
   }
+  fs.copyFileSync(path.join(source, 'LICENSE'), path.join(game, 'kit', 'LICENSE.txt'))
   return out
 }
 if (require.main === module) {

@@ -36,6 +36,8 @@ test('copied example runs with an isolated host and cleans up only its own keys'
   build(dir)
   assert.throws(() => build(dir), /EEXIST/)
   assert.equal(require(path.join(dir, 'project.config.json')).setting.urlCheck, true)
+  assert.equal(require('../package.json').license, 'MIT')
+  assert.deepEqual(fs.readFileSync(path.join(dir, 'game/kit/LICENSE.txt')), fs.readFileSync(path.join(root, 'LICENSE')))
   const wx = host({
     createCanvas: () => ({ getContext: () => ({ scale() {}, fillRect() {}, fillText() {} }) }),
     getWindowInfo: () => ({ windowWidth: 320, windowHeight: 600, pixelRatio: 2 }),

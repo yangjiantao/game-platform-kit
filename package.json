@@ -2,6 +2,7 @@
   "name": "game-platform-kit",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Engine-independent mini game capabilities, features and WeChat adapters",
   "main": "index.js",
   "types": "index.d.ts",
