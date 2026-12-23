@@ -1,0 +1,199 @@
+{
+  "boot": {
+    "layers": [
+      "unit",
+      "simulator"
+    ],
+    "expect": "同一业务切换 mock / 微信，缺方法、占位配置和销毁后均无假成功。"
+  },
+  "screen": {
+    "layers": [
+      "unit",
+      "simulator",
+      "device"
+    ],
+    "expect": "DPR 3、短屏、缺胶囊、横竖屏分别核对画布尺寸、四边与点击落点。"
+  },
+  "input": {
+    "layers": [
+      "unit",
+      "simulator",
+      "device"
+    ],
+    "expect": "单点只处理一次，拖动跨格连续，多指取消后无残留。"
+  },
+  "life": {
+    "layers": [
+      "unit",
+      "simulator"
+    ],
+    "expect": "重复 hide/show 各触发一次，取消订阅后不再收到事件。"
+  },
+  "save": {
+    "layers": [
+      "unit",
+      "simulator"
+    ],
+    "expect": "区分首次单槽、轮换后缺槽、读错、损坏、未来格式、读回不符。旧写者失败，重启保留进度。"
+  },
+  "account": {
+    "layers": [
+      "unit",
+      "online"
+    ],
+    "expect": "断网、过期、拒绝、切号和迟到响应都不能串号或打印短码。"
+  },
+  "network": {
+    "layers": [
+      "unit",
+      "simulator",
+      "device"
+    ],
+    "expect": "查询缺类型返回 unavailable，不完整事件不触发重连。离线切在线不产生重复写入，取消监听生效。"
+  },
+  "cloud": {
+    "layers": [
+      "unit",
+      "online"
+    ],
+    "expect": "模拟丢回包只重读一次。隔离环境两端冲突不覆盖，不能合并时保留备份与选择。"
+  },
+  "reward": {
+    "layers": [
+      "unit",
+      "simulator"
+    ],
+    "expect": "观看期间同钱包签到及发奖返回 busy，不同钱包独立。重开、跨日、重复、容量满、持久化中断均核对余额和回执。"
+  },
+  "ads": {
+    "layers": [
+      "unit",
+      "device",
+      "online"
+    ],
+    "expect": "测试广告位验证看完、跳过、无填充、连点、关闭重复和重启补账，只有完成可加一次。"
+  },
+  "music": {
+    "layers": [
+      "unit",
+      "device"
+    ],
+    "expect": "iOS 和 Android 实听，中断、静音、切后台、多次恢复没有重叠、蜂鸣或擅自解除静音。"
+  },
+  "device": {
+    "layers": [
+      "unit",
+      "device"
+    ],
+    "expect": "禁用后无调用，拒绝复制仍能查看，离开对局释放常亮。"
+  },
+  "share": {
+    "layers": [
+      "unit",
+      "device",
+      "online"
+    ],
+    "expect": "连点一次，取消不算已发送。两端核对标题、封面与落地。"
+  },
+  "menu": {
+    "layers": [
+      "unit",
+      "device"
+    ],
+    "expect": "切页面后菜单取新卡片，缺朋友圈仍可分享，监听不叠加。"
+  },
+  "added": {
+    "layers": [
+      "unit",
+      "device"
+    ],
+    "expect": "已添加、未添加、接口缺失、热启动和冷启动，未知不判成功或重复奖励。"
+  },
+  "support": {
+    "layers": [
+      "unit",
+      "device"
+    ],
+    "expect": "弹窗覆盖、离屏、后台均无原生热区残留，失败可返回游戏。"
+  },
+  "club": {
+    "layers": [
+      "unit",
+      "device"
+    ],
+    "expect": "缺链接、加载中离开、切后台和主界面返回均无误触或迟到弹出。"
+  },
+  "invite": {
+    "layers": [
+      "unit",
+      "device"
+    ],
+    "expect": "验证冷却边界、倒拨、上限、加载时输入、取消、确认及重启后的入口状态。"
+  },
+  "privacy": {
+    "layers": [
+      "unit",
+      "device",
+      "online"
+    ],
+    "expect": "拒绝可离线玩，撤回清缓存和显示，迟到头像不会复活，日志无个人资料。"
+  },
+  "friends": {
+    "layers": [
+      "unit",
+      "device",
+      "online"
+    ],
+    "expect": "两名测试好友核对排序，清屏后迟到结果不重绘，拒绝后不残留昵称。"
+  },
+  "levels": {
+    "layers": [
+      "unit"
+    ],
+    "expect": "重复同步、补关、相同 ID、非法星数和跨季隔离。"
+  },
+  "ranking": {
+    "layers": [
+      "online",
+      "device"
+    ],
+    "expect": "两账号同分、撤回、切号、头像失败、迟到结果和重复上报。"
+  },
+  "analytics": {
+    "layers": [
+      "unit",
+      "online"
+    ],
+    "expect": "拒绝和撤回后零发送，未知字段被过滤，隔离环境验证去重和字段口径。"
+  },
+  "package": {
+    "layers": [
+      "unit",
+      "simulator",
+      "device"
+    ],
+    "expect": "空缓存、弱网、加载失败恢复、重复点击和完整资源校验。"
+  },
+  "startup": {
+    "layers": [
+      "simulator",
+      "device"
+    ],
+    "expect": "慢云、断网、启动中退出、旧账号恢复、日志预算。不可把未回报当作崩溃。"
+  },
+  "engine": {
+    "layers": [
+      "simulator",
+      "device"
+    ],
+    "expect": "小探针先于完整游戏，检查模块引用、字体、内存、输入和原生回归。"
+  },
+  "release": {
+    "layers": [
+      "review",
+      "simulator",
+      "device"
+    ],
+    "expect": "核对同候选平台回执和包体，无调试开关、测试标识或私有材料，发布需另行授权。"
+  }
+}

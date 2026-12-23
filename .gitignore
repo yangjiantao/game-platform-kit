@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.tgz
+.env*
+*.local.*
+project.private.config.json
+.DS_Store

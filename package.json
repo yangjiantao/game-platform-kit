@@ -1,0 +1,16 @@
+{
+  "name": "game-platform-kit",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Engine-independent mini game capabilities, features and WeChat adapters",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": ["index.js","index.d.ts","core","features","platforms","templates","tools","ai","docs","examples","tests","AGENTS.md"],
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "demo": "node examples/local.js",
+    "wechat": "node tools/wechat.js",
+    "plan": "node tools/plan.js"
+  }
+}
