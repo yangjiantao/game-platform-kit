@@ -49,7 +49,7 @@ test('copied example runs with an isolated host and cleans up only its own keys'
     wx, require: require('node:module').createRequire(entry),
     console: { log(name, json) { if (name === 'GPK_RESULT') report = JSON.parse(json) } }
   })
-  assert.equal(report.checks.length, 14)
+  assert.equal(report.checks.length, 18)
   assert.equal(report.passed, true)
   assert.deepEqual([...wx.data], [['existing', 'keep']])
 })

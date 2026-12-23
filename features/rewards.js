@@ -12,11 +12,15 @@ function validWallet(value) {
       !value.receipts.includes(value.pending.id)))
 }
 
+// All handles for a wallet on this platform share the same reservation.
+const activeViews = new WeakMap()
+
 // Single-writer local wallet. Do not silently evict IDs that could be replayed.
 function createRewards(platform, key, { limit = 256 } = {}) {
   if (!Number.isSafeInteger(limit) || limit < 1) throw new TypeError('Invalid receipt limit')
   const store = createSave(platform, key, { validate: validWallet })
-  let busy = false
+  if (!activeViews.has(platform)) activeViews.set(platform, new Set())
+  const viewing = activeViews.get(platform)
   function read() {
     const state = store.load()
     if (!state.ok) return state
@@ -36,6 +40,7 @@ function createRewards(platform, key, { limit = 256 } = {}) {
     return state
   }
   function grant(id, amount) {
+    if (viewing.has(key)) return fail('busy')
     const state = check(id, amount)
     if (!state.ok) return state
     const { wallet, revision } = state.value
@@ -57,10 +62,10 @@ function createRewards(platform, key, { limit = 256 } = {}) {
     return saved.ok ? ok(balance) : saved
   }
   async function watch(placement, id, amount) {
-    if (busy) return fail('busy')
+    if (viewing.has(key)) return fail('busy')
     const state = check(id, amount)
     if (!state.ok) return state
-    busy = true
+    viewing.add(key)
     try {
       const ad = await platform.showRewardedVideo(placement)
       if (!ad.ok) return ad
@@ -72,7 +77,7 @@ function createRewards(platform, key, { limit = 256 } = {}) {
       const result = receipt.ok ? recover() : receipt
       // The caller can reconcile a verified view after storage failure with the same ID.
       return result.ok ? result : { ...result, earned: { id, amount } }
-    } finally { busy = false }
+    } finally { viewing.delete(key) }
   }
   function daily(day, amount) {
     if (!Number.isSafeInteger(day) || day < 0) return fail('invalid')

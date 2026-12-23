@@ -12,13 +12,19 @@ function createSave(platform, key, { schema = 1, validate = () => true } = {}) {
     throw new TypeError('Provide a namespace and positive schema')
   }
   const slots = [key + ':A', key + ':B']
+  // A fresh save starts with A alone. After the second commit both slots must exist.
+  let knownRevision = 0
   function scan() {
+    let missing = false
     let latest = null
     let damaged = false
     for (const slot of slots) {
       const read = platform.read(slot)
       if (!read.ok) return read
-      if (read.value === null) continue
+      if (read.value === null) {
+        missing = true
+        continue
+      }
       try {
         const { body, check } = JSON.parse(read.value)
         if (typeof body !== 'string' || checksum(body) !== check) throw Error()
@@ -30,7 +36,9 @@ function createSave(platform, key, { schema = 1, validate = () => true } = {}) {
         if (!latest || latest.revision < revision) latest = { slot, revision, value }
       } catch (_) { damaged = true }
     }
-    if (damaged && !latest) return fail('corrupt')
+    if (!latest && (damaged || knownRevision > 0)) return fail('corrupt')
+    if (latest) knownRevision = Math.max(knownRevision, latest.revision)
+    if (missing && knownRevision > 1) damaged = true
     return ok({ latest, damaged })
   }
   function load() {
@@ -58,7 +66,9 @@ function createSave(platform, key, { schema = 1, validate = () => true } = {}) {
     const resultWrite = platform.write(next, text)
     if (!resultWrite.ok) return resultWrite
     const check = platform.read(next)
-    return check.ok && check.value === text ? ok(revision) : fail('uncertain')
+    if (!check.ok || check.value !== text) return fail('uncertain')
+    knownRevision = revision
+    return ok(revision)
   }
   return { load, commit }
 }

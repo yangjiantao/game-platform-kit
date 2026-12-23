@@ -267,3 +267,25 @@ test('dispose between shared-menu failure and fallback prevents a new host reque
   assert.deepEqual(await pending, fail('closed'))
   assert.equal(attempts, 1)
 })
+
+test('missing network type never implies a connection', async () => {
+  let value
+  const p = createWechat(host({ getNetworkType({ success }) { success(value) } }))
+  for (value of [null, undefined, {}, { networkType: false }, { networkType: '  ' }]) {
+    assert.deepEqual(await p.network(), fail('unavailable'))
+  }
+  value = { networkType: 'none' }
+  assert.deepEqual(await p.network(), ok({ type: 'none', connected: false }))
+})
+
+test('incomplete network change events do not trigger reconnect handling', () => {
+  const wx = host(events('NetworkStatusChange'))
+  const p = createWechat(wx)
+  const received = []
+  const off = p.onNetwork(item => received.push(item)).value
+  for (const payload of [{}, { isConnected: true }, { networkType: 'wifi' }, null,
+    { networkType: 'wifi', isConnected: true }]) wx.emit('NetworkStatusChange', payload)
+  assert.deepEqual(received, [{ type: 'wifi', connected: true }])
+  off()
+  assert.equal(wx.count('NetworkStatusChange'), 0)
+})

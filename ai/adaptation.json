@@ -53,7 +53,7 @@
       "write"
     ],
     "source": "features/save.js",
-    "action": "按账号与用途分键。校验 schema、revision、payload。恢复前只读。"
+    "action": "按账号与用途分键。校验 schema、revision、payload。发现应有槽位缺失时只读，先核对备份。"
   },
   "account": {
     "title": "登录与会话",
@@ -78,7 +78,7 @@
       "onNetwork"
     ],
     "source": "platforms/wechat/index.js",
-    "action": "首次读取并监听，恢复时先确认在途操作结果，再限次退避。"
+    "action": "首次读取并监听，忽略不完整事件。恢复时先确认在途操作结果，再限次退避。"
   },
   "cloud": {
     "title": "云存档并发与对账",
@@ -117,7 +117,7 @@
       "showRewardedVideo"
     ],
     "source": "platforms/wechat/media.js",
-    "action": "校验广告位、前台与账本容量。明确完成才持久化，接管未决回执。"
+    "action": "校验广告位、前台与账本容量。观看期间暂停同钱包其他发奖。明确完成才持久化，接管未决回执。"
   },
   "music": {
     "title": "原生音乐与音频中断",

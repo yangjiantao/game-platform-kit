@@ -26,13 +26,20 @@ try {
   const newer = createSave(platform, key).load()
   check('readback', newer.ok && newer.value.value.count === 2)
   check('stale', save.commit({ count: 0 }, 0).code === 'conflict')
+  check('rotate', save.commit({ count: 3 }, 2).ok)
+  wx.removeStorageSync(key + ':A')
+  const fallback = createSave(platform, key)
+  const prior = fallback.load()
+  check('missingSlot', prior.ok && prior.value.damaged && prior.value.value.count === 2)
+  check('protected', fallback.commit({ count: 0 }, 2).code === 'corrupt')
+  check('repair', fallback.commit({ count: 3 }, 2, { repair: true }).ok)
   const wallet = createRewards(platform, key + ':coins')
   check('daily', wallet.daily(1, 3).value === 3)
   check('replay', createRewards(platform, key + ':coins').daily(1, 3).code === 'duplicate')
 } finally {
   for (const suffix of [':A', ':B', ':coins:A']) wx.removeStorageSync(key + suffix)
 }
-check('cleanup', platform.read(key + ':A').value === null)
+check('cleanup', [':A', ':B', ':coins:A'].every(suffix => platform.read(key + suffix).value === null))
 platform.dispose()
 check('disposed', platform.read(key).code === 'closed')
 const report = { checks, passed: checks.every(item => item.passed) }

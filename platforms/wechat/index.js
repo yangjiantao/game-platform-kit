@@ -5,6 +5,10 @@ const { windowMetrics } = require('../../core/geometry.js')
 const { media } = require('./media.js')
 const { social } = require('./social.js')
 
+function hasNetworkType(state) {
+  return state && typeof state.networkType === 'string' && state.networkType.trim().length > 0
+}
+
 function createWechat(wx, config = {}) {
   if (!wx) throw new TypeError('Pass the host explicitly')
   const ops = {}
@@ -71,10 +75,15 @@ function createWechat(wx, config = {}) {
     return ok(life.listen(wx, events))
   }
   if (has('onNetworkStatusChange')) ops.onNetwork = fn => ok(life.listen(wx, {
-    onNetworkStatusChange: state => fn({ connected: state.isConnected, type: state.networkType })
+    onNetworkStatusChange(state) {
+      if (!hasNetworkType(state) || typeof state.isConnected !== 'boolean') return
+      fn({ connected: state.isConnected, type: state.networkType })
+    }
   }))
-  if (has('getNetworkType')) ops.network = () => call('getNetworkType', {}, state =>
-    ok({ connected: state.networkType !== 'none', type: state.networkType }))
+  if (has('getNetworkType')) ops.network = () => call('getNetworkType', {}, state => {
+    if (!hasNetworkType(state)) return fail('unavailable')
+    return ok({ connected: state.networkType !== 'none', type: state.networkType })
+  })
   if (has('login')) ops.login = () => call('login', {}, r =>
     typeof r.code === 'string' && r.code ? ok(r.code) : fail('unavailable'))
   if (has('vibrateShort')) ops.vibrate = () => call('vibrateShort', { type: 'light' })

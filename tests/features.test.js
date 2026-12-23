@@ -199,3 +199,61 @@ test('startup retries only unfinished work and refuses a second tap', async () =
   assert.deepEqual(await startup.run(), ok())
   assert.deepEqual(log, ['local', 1, 'assets', 'assets', 2])
 })
+
+test('watch reserves the last receipt across handles for the same wallet only', async () => {
+  const { platform } = createMock({ outcomes: [true] })
+  const wallet = createRewards(platform, 'limited', { limit: 1 })
+  const second = createRewards(platform, 'limited', { limit: 1 })
+  const pending = wallet.watch('hint', 'video', 5)
+  const during = [wallet.daily(4, 1), second.grant('other', 2), await second.watch('hint', 'other', 2)]
+  assert.deepEqual(during, [fail('busy'), fail('busy'), fail('busy')])
+  assert.deepEqual(await pending, ok(5))
+  assert.deepEqual(second.read().value.wallet, { balance: 5, receipts: ['video'] })
+  assert.deepEqual(second.daily(4, 1), fail('full'))
+})
+
+test('other namespaces remain usable and the ad lock is released on failure or skip', async () => {
+  const { platform } = createMock({ outcomes: ['timeout', false] })
+  const wallet = createRewards(platform, 'coins')
+  const other = createRewards(platform, 'stars')
+  const timeout = wallet.watch('hint', 'a', 2)
+  assert.deepEqual(other.daily(2, 3), ok(3))
+  assert.deepEqual(await timeout, fail('timeout'))
+  assert.deepEqual(wallet.grant('x', 2), ok(2))
+  assert.deepEqual(await wallet.watch('hint', 'b', 1), fail('cancelled'))
+  assert.deepEqual(wallet.daily(2, 3), ok(5))
+})
+
+for (const slot of ['A', 'B']) {
+  test('a missing ' + slot + ' slot after rotation blocks writes across restarts', () => {
+    const { platform, data } = createMock()
+    const s = createSave(platform, 'rotated')
+    for (let n = 1; n <= 3; n++) assert.deepEqual(s.commit(n, n - 1), ok(n))
+    data.delete('rotated:' + slot)
+    const fresh = createSave(platform, 'rotated')
+    const revision = slot === 'A' ? 2 : 3
+    assert.deepEqual(fresh.load(), ok({ revision, value: revision, damaged: true }))
+    assert.deepEqual(fresh.commit(7, revision), fail('corrupt'))
+    assert.equal(data.size, 1)
+    assert.deepEqual(fresh.commit(7, revision, { repair: true }), ok(revision + 1))
+    assert.equal(fresh.load().value.damaged, false)
+  })
+}
+test('only the first slot is normal until a second slot has been observed', () => {
+  const { platform, data } = createMock()
+  const s = createSave(platform, 'first')
+  assert.deepEqual(s.commit('one', 0), ok(1))
+  assert.equal(createSave(platform, 'first').load().value.damaged, false)
+  assert.deepEqual(s.commit('two', 1), ok(2))
+  data.delete('first:B')
+  assert.deepEqual(s.commit('obsolete', 1), fail('corrupt'))
+  data.delete('first:A')
+  assert.deepEqual(s.commit('reset', 0), fail('corrupt'))
+})
+test('a missing reward generation cannot be replayed as a new grant', () => {
+  const { platform, data } = createMock()
+  const wallet = createRewards(platform, 'daily')
+  for (let day = 1; day <= 3; day++) assert.deepEqual(wallet.daily(day, 1), ok(day))
+  data.delete('daily:A')
+  assert.deepEqual(createRewards(platform, 'daily').daily(3, 1), fail('corrupt'))
+})
